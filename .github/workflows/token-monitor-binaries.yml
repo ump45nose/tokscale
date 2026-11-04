@@ -1,5 +1,5 @@
 name: Token Monitor Vendor Release
-run-name: "Token Monitor vendor release from ${{ inputs.source_repository }}/${{ inputs.source_ref }}"
+run-name: "Token Monitor vendor release from ${{ inputs.source_repository || 'ump45nose/tokscale' }}/${{ inputs.source_ref || 'f5eea72e' }}"
 
 # Downstream-only workflow for Javis603/tokscale. It builds from a source
 # repository rather than from the branch it is dispatched on, so the defaults —
@@ -11,7 +11,12 @@ run-name: "Token Monitor vendor release from ${{ inputs.source_repository }}/${{
 # the source. Point it back at junhoyeo/tokscale once that fix is upstream, so
 # a vendored build stays reproducible from upstream by default.
 
+# ump45nose fork: workflows on this fork's default branch are not registered, so
+# a push to vincent/vendor-ci builds VENDOR_SOURCE_REF (the #16 patch on top of
+# the Javis603 f4abd582 pin) without needing workflow_dispatch.
 on:
+  push:
+    branches: [vincent/vendor-ci]
   workflow_dispatch:
     inputs:
       source_repository:
@@ -37,7 +42,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+  SOURCE_REPOSITORY: ${{ inputs.source_repository || 'ump45nose/tokscale' }}
+  VENDOR_SOURCE_REF: ${{ inputs.source_ref || 'f5eea72e6b31ea705c15f5e78a5cf79d823e66d4' }}
   MACOSX_DEPLOYMENT_TARGET: "10.13"
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
@@ -66,7 +72,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: ${{ env.SOURCE_REPOSITORY }}
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ env.VENDOR_SOURCE_REF }}
           fetch-depth: 1
           persist-credentials: false
 
@@ -304,7 +310,7 @@ jobs:
           SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
           SHORT_SHA: ${{ needs.resolve-source.outputs.short_sha }}
           RELEASE_TAG: ${{ needs.resolve-source.outputs.release_tag }}
-          RELEASE_SUMMARY: ${{ inputs.summary }}
+          RELEASE_SUMMARY: ${{ inputs.summary || 'Javis603/tokscale f4abd582 (the Token Monitor v0.85.0 pin) plus tokscale #16: Qoder CN request credits as estimated USD. Built for ump45nose/token-monitor vincent/release.' }}
         shell: bash
         run: |
           set -euo pipefail
