@@ -310,7 +310,7 @@ jobs:
           SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
           SHORT_SHA: ${{ needs.resolve-source.outputs.short_sha }}
           RELEASE_TAG: ${{ needs.resolve-source.outputs.release_tag }}
-          RELEASE_SUMMARY: ${{ inputs.summary || 'Javis603/tokscale f4abd582 (the Token Monitor v0.85.0 pin) plus tokscale #16: Qoder CN request credits as estimated USD. Built for ump45nose/token-monitor vincent/release.' }}
+          RELEASE_SUMMARY: ${{ inputs.summary || 'Javis603/tokscale f4abd582 (the Token Monitor v0.85.0 pin) plus ump45nose tokscale PR 16 (Qoder CN request credits as estimated USD), built for ump45nose/token-monitor vincent/release.' }}
         shell: bash
         run: |
           set -euo pipefail
